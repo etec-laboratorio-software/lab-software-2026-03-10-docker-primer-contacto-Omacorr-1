@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ecommerce
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./ecommerce_backend
+    environment:
+      DATABASE_URL: postgresql://user:password@db:5432/ecommerce
+      SECRET_KEY: your-secret-key-change-this-in-production
+    depends_on:
+      - db
+    volumes:
+      - ./ecommerce_backend:/app
+
+  frontend:
+    build: ./ecommerce_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
